@@ -2,6 +2,14 @@
 
 Newest first. Every version has a matching git tag (`vX.Y.Z`). To go back: `git checkout vX.Y.Z` (view only) or `git revert <commit>` (undo a change).
 
+## v0.2.0 - 2026-12-01
+- Completed Step 2 (DB and crypto module).
+- Implemented SQLAlchemy 2.x database layer (`PRAGMA foreign_keys=ON`, `init_db`, `get_db`) and ORM models (`User`, `UserRole`, `File`, `FileKey`, `AuditLog`) wired into FastAPI lifespan.
+- Implemented cryptographic package: `AES-256-GCM` + `SHA-256` (`symmetric.py`), `scrypt` KDF (`kdf.py`), `RSA-2048` keypair generation, password-encrypted private keys, `OAEP-SHA256` key wrapping, `PSS-SHA256` signing/verification (`asymmetric.py`), and canonical SHA-256 audit log hash-chaining (`audit.py`).
+- Added comprehensive pytest suite (`test_crypto.py`, `test_models.py`); all 11 tests pass.
+- Files touched: `backend/app/database.py`, `backend/app/main.py`, `backend/app/models/*`, `backend/app/crypto/*`, `backend/tests/test_crypto.py`, `backend/tests/test_models.py`, `PROJECT_STATE.md`, `CHANGES.md`.
+- Revert: `git checkout v0.1.0`
+
 ## v0.1.0 - 2026-12-01
 - Completed Step 1 (Project setup) and locked in finalized architecture decisions (same Wi-Fi/LAN over local HTTPS, Vite `/api` proxy, server-side in-memory session key cache, RSA-PSS signatures, Linux + Windows/PowerShell compatibility).
 - Created project scaffolding: `.gitignore`, `scripts/generate_cert.py`, `certs/`, `backend/` (FastAPI app, config, `/api/health`, security headers middleware, package placeholders, `requirements.txt`, `pytest.ini`, `tests/test_health.py`, `storage/`), and `frontend/` (React 19 + Vite 6 + Tailwind CSS v4, `/api` HTTPS proxy, health status page).

@@ -4,12 +4,14 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI, Request, Response
 
 from app.config import settings
+from app.database import init_db
 from app.routers import health
 
 
 @asynccontextmanager
 async def lifespan(_app: FastAPI):
     settings.storage_dir.mkdir(parents=True, exist_ok=True)
+    init_db()
     yield
 
 

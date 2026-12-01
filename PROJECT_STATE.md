@@ -1,14 +1,14 @@
 # Project State
 
 **Last updated:** 2026-12-01
-**Current stage:** Step 1 complete. Backend & frontend scaffolding, local HTTPS cert generator, and health smoke tests verified.
-**Latest version:** v0.1.0
+**Current stage:** Step 2 complete. SQLAlchemy models and crypto module implemented and verified with pytest (11 passed).
+**Latest version:** v0.2.0
 
 ## Checklist
 - [x] Requirements clarified with user
 - [x] Docs created (README, IMPLEMENTATION, CHANGES, PROJECT_STATE)
 - [x] Step 1: Project setup
-- [ ] Step 2: DB and crypto module
+- [x] Step 2: DB and crypto module
 - [ ] Step 3: Authentication
 - [ ] Step 4: RBAC
 - [ ] Step 5: Encrypted upload/download
@@ -18,7 +18,7 @@
 - [ ] Step 9: Security testing and docs
 
 ## Next action
-Start Step 2 (DB models and crypto module: SQLAlchemy models + AES-256-GCM, RSA-2048 OAEP/PSS, scrypt, and round-trip pytest suite).
+Start Step 3 (Authentication: register with RSA keypair generation, login with Argon2 + in-memory session key cache, logout, JWT `HttpOnly`+`Secure` cookie, CSRF protection, 5-fail/15-min lockout, and per-IP rate limiting).
 
 ## Known issues / open items
 - Student, course and instructor details are placeholders in `README.md`.
