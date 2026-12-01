@@ -2,6 +2,18 @@
 
 Newest first. Every version has a matching git tag (`vX.Y.Z`). To go back: `git checkout vX.Y.Z` (view only) or `git revert <commit>` (undo a change).
 
+## v0.6.0 - 2026-12-01
+- Completed Step 6 (Sharing).
+- Added sharing schemas (`ShareFileRequest`, `ShareRecipientResponse`, `SharedFileResponse`, `ShareableUserResponse`) and endpoints in `routers/files.py`:
+  - `GET /api/files/shared-with-me` (lists files shared with current `User` or `Viewer`)
+  - `GET /api/files/shareable-users` (lists active `User` and `Viewer` accounts for share dialog)
+  - `GET /api/files/{file_id}/shares` (owner-only list of active recipients)
+  - `POST /api/files/{file_id}/share` (CSRF + owner-only; unwraps AES key with owner's session private key, re-wraps with recipient's RSA-2048 public key, blocks sharing with self or Admin, logs `share`)
+  - `DELETE /api/files/{file_id}/shares/{recipient_user_id}` (CSRF + owner-only; deletes recipient's `FileKey`, logs `revoke`)
+- Added `tests/test_sharing.py` verifying recipient decryption, revocation, RBAC, and audit hash chain; all 28 tests pass.
+- Files touched: `backend/app/schemas/files.py`, `backend/app/routers/files.py`, `backend/tests/test_sharing.py`, `PROJECT_STATE.md`, `CHANGES.md`.
+- Revert: `git checkout v0.5.0`
+
 ## v0.5.0 - 2026-12-01
 - Completed Step 5 (Encrypted upload/download).
 - Added encrypted blob storage helpers (`services/storage.py`) enforcing 50 MB chunked upload limits, filename/path-traversal sanitization, and UUID `.enc` blob filenames (plaintext never written to disk).

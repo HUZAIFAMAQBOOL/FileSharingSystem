@@ -1,4 +1,4 @@
-"""Encrypted file upload, listing, verified download, and owner deletion router."""
+"""Encrypted file upload, listing, sharing, verified download, and deletion router."""
 
 from __future__ import annotations
 
@@ -6,6 +6,7 @@ import uuid
 
 from cryptography.exceptions import InvalidTag
 from fastapi import APIRouter, Depends, File as FastAPIFile, HTTPException, Request, Response, UploadFile, status
+from sqlalchemy import func, or_
 from sqlalchemy.orm import Session
 
 from app.crypto import (
@@ -21,14 +22,21 @@ from app.crypto import (
     wrap_aes_key,
 )
 from app.database import get_db
-from app.models import File, FileKey
+from app.models import File, FileKey, User, UserRole
 from app.schemas.auth import MessageResponse
-from app.schemas.files import FileMetadataResponse
+from app.schemas.files import (
+    FileMetadataResponse,
+    ShareableUserResponse,
+    SharedFileResponse,
+    ShareFileRequest,
+    ShareRecipientResponse,
+)
 from app.services.audit_service import get_client_ip, record_audit_event
 from app.services.auth_deps import AuthContext, require_csrf
 from app.services.rbac import (
     require_file_deleter,
     require_file_downloader,
+    require_file_sharer,
     require_uploader,
 )
 from app.services.storage import (
@@ -136,6 +144,53 @@ def list_owned_files(
     return [_to_metadata(f) for f in files]
 
 
+@router.get("/shared-with-me", response_model=list[SharedFileResponse])
+def list_shared_with_me(
+    auth: AuthContext = Depends(require_file_downloader),
+    db: Session = Depends(get_db),
+) -> list[SharedFileResponse]:
+    rows = (
+        db.query(FileKey, File)
+        .join(File, FileKey.file_id == File.id)
+        .filter(FileKey.user_id == auth.user.id, File.owner_id != auth.user.id)
+        .order_by(FileKey.created_at.desc())
+        .all()
+    )
+    return [
+        SharedFileResponse(
+            id=file_row.id,
+            owner_id=file_row.owner_id,
+            owner_username=file_row.owner.username,
+            original_filename=file_row.original_filename,
+            content_type=file_row.content_type,
+            size_bytes=file_row.size_bytes,
+            plaintext_sha256=file_row.plaintext_sha256,
+            created_at=file_row.created_at,
+            shared_at=file_key.created_at,
+            shared_by_username=file_key.granted_by.username if file_key.granted_by else file_row.owner.username,
+        )
+        for file_key, file_row in rows
+    ]
+
+
+@router.get("/shareable-users", response_model=list[ShareableUserResponse])
+def list_shareable_users(
+    auth: AuthContext = Depends(require_file_sharer),
+    db: Session = Depends(get_db),
+) -> list[ShareableUserResponse]:
+    users = (
+        db.query(User)
+        .filter(
+            User.is_active.is_(True),
+            User.id != auth.user.id,
+            User.role.in_([UserRole.USER.value, UserRole.VIEWER.value]),
+        )
+        .order_by(User.username.asc())
+        .all()
+    )
+    return [ShareableUserResponse(id=u.id, username=u.username, role=u.role) for u in users]
+
+
 @router.get("/{file_id}", response_model=FileMetadataResponse)
 def get_file_metadata(
     file_id: str,
@@ -157,6 +212,198 @@ def get_file_metadata(
             detail="You do not have access to this file",
         )
     return _to_metadata(file_row)
+
+
+@router.get("/{file_id}/shares", response_model=list[ShareRecipientResponse])
+def list_file_shares(
+    file_id: str,
+    auth: AuthContext = Depends(require_file_sharer),
+    db: Session = Depends(get_db),
+) -> list[ShareRecipientResponse]:
+    file_row = db.get(File, file_id)
+    if file_row is None:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="File not found")
+    if file_row.owner_id != auth.user.id:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Only the file owner can view share recipients",
+        )
+
+    rows = (
+        db.query(FileKey, User)
+        .join(User, FileKey.user_id == User.id)
+        .filter(FileKey.file_id == file_id, FileKey.user_id != auth.user.id)
+        .order_by(FileKey.created_at.desc())
+        .all()
+    )
+    return [
+        ShareRecipientResponse(
+            user_id=user.id,
+            username=user.username,
+            email=user.email,
+            role=user.role,
+            shared_at=fk.created_at,
+        )
+        for fk, user in rows
+    ]
+
+
+@router.post("/{file_id}/share", response_model=ShareRecipientResponse, status_code=status.HTTP_201_CREATED)
+def share_file(
+    file_id: str,
+    payload: ShareFileRequest,
+    request: Request,
+    auth: AuthContext = Depends(require_file_sharer),
+    _csrf: None = Depends(require_csrf),
+    db: Session = Depends(get_db),
+) -> ShareRecipientResponse:
+    file_row = db.get(File, file_id)
+    if file_row is None:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="File not found")
+    if file_row.owner_id != auth.user.id:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Only the file owner can share this file",
+        )
+
+    identifier = payload.recipient_username.lower()
+    recipient = (
+        db.query(User)
+        .filter(
+            or_(
+                func.lower(User.username) == identifier,
+                func.lower(User.email) == identifier,
+            )
+        )
+        .first()
+    )
+    if recipient is None or not recipient.is_active:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Recipient user not found",
+        )
+
+    if recipient.id == auth.user.id:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Cannot share a file with yourself",
+        )
+
+    if recipient.role == UserRole.ADMIN.value:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Cannot share files with Admin accounts",
+        )
+
+    existing_share = (
+        db.query(FileKey)
+        .filter(FileKey.file_id == file_id, FileKey.user_id == recipient.id)
+        .first()
+    )
+    if existing_share is not None:
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail="File is already shared with this user",
+        )
+
+    owner_key_row = (
+        db.query(FileKey)
+        .filter(FileKey.file_id == file_id, FileKey.user_id == auth.user.id)
+        .first()
+    )
+    if owner_key_row is None:
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail="Owner file key missing",
+        )
+
+    # Unwrap AES key with owner's session private key and re-wrap with recipient's RSA public key
+    aes_key = unwrap_aes_key(owner_key_row.wrapped_aes_key, auth.private_key)
+    recipient_pub = load_public_key(recipient.public_key_pem)
+    recipient_wrapped_key = wrap_aes_key(aes_key, recipient_pub)
+
+    share_key = FileKey(
+        file_id=file_id,
+        user_id=recipient.id,
+        wrapped_aes_key=recipient_wrapped_key,
+        granted_by_id=auth.user.id,
+    )
+    db.add(share_key)
+    db.commit()
+    db.refresh(share_key)
+
+    record_audit_event(
+        db,
+        event_type="share",
+        actor_id=auth.user.id,
+        actor_username=auth.user.username,
+        target_type="file",
+        target_id=file_id,
+        ip_address=get_client_ip(request),
+        details=f"Shared '{file_row.original_filename}' with '{recipient.username}' (id={recipient.id})",
+    )
+
+    return ShareRecipientResponse(
+        user_id=recipient.id,
+        username=recipient.username,
+        email=recipient.email,
+        role=recipient.role,
+        shared_at=share_key.created_at,
+    )
+
+
+@router.delete("/{file_id}/shares/{recipient_user_id}", response_model=MessageResponse)
+def revoke_share(
+    file_id: str,
+    recipient_user_id: int,
+    request: Request,
+    auth: AuthContext = Depends(require_file_sharer),
+    _csrf: None = Depends(require_csrf),
+    db: Session = Depends(get_db),
+) -> MessageResponse:
+    file_row = db.get(File, file_id)
+    if file_row is None:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="File not found")
+    if file_row.owner_id != auth.user.id:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Only the file owner can revoke shares",
+        )
+
+    if recipient_user_id == auth.user.id:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Cannot revoke owner's own file key; delete the file instead",
+        )
+
+    share_key = (
+        db.query(FileKey)
+        .filter(FileKey.file_id == file_id, FileKey.user_id == recipient_user_id)
+        .first()
+    )
+    if share_key is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Share not found for this user",
+        )
+
+    recipient = db.get(User, recipient_user_id)
+    recipient_name = recipient.username if recipient else f"user#{recipient_user_id}"
+
+    db.delete(share_key)
+    db.commit()
+
+    record_audit_event(
+        db,
+        event_type="revoke",
+        actor_id=auth.user.id,
+        actor_username=auth.user.username,
+        target_type="file",
+        target_id=file_id,
+        ip_address=get_client_ip(request),
+        details=f"Revoked access to '{file_row.original_filename}' from '{recipient_name}' (id={recipient_user_id})",
+    )
+    return MessageResponse(message="Share revoked successfully")
 
 
 @router.get("/{file_id}/download")
