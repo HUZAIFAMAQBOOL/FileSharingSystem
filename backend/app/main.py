@@ -1,11 +1,17 @@
 """FastAPI application entry point."""
 
 from contextlib import asynccontextmanager
+
 from fastapi import FastAPI, Request, Response
+from slowapi import _rate_limit_exceeded_handler
+from slowapi.errors import RateLimitExceeded
+from slowapi.middleware import SlowAPIMiddleware
 
 from app.config import settings
 from app.database import init_db
-from app.routers import health
+from app.routers import auth, health
+from app.services.rate_limit import limiter
+from app.services.session_store import session_key_store
 
 
 @asynccontextmanager
@@ -13,6 +19,7 @@ async def lifespan(_app: FastAPI):
     settings.storage_dir.mkdir(parents=True, exist_ok=True)
     init_db()
     yield
+    session_key_store.clear()
 
 
 def create_app() -> FastAPI:
@@ -21,6 +28,10 @@ def create_app() -> FastAPI:
         version=settings.app_version,
         lifespan=lifespan,
     )
+
+    app.state.limiter = limiter
+    app.add_exception_handler(RateLimitExceeded, _rate_limit_exceeded_handler)
+    app.add_middleware(SlowAPIMiddleware)
 
     @app.middleware("http")
     async def add_security_headers(request: Request, call_next):
@@ -31,6 +42,7 @@ def create_app() -> FastAPI:
         return response
 
     app.include_router(health.router, prefix="/api")
+    app.include_router(auth.router, prefix="/api")
     return app
 
 

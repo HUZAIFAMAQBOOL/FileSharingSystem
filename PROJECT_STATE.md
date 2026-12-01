@@ -1,15 +1,15 @@
 # Project State
 
 **Last updated:** 2026-12-01
-**Current stage:** Step 2 complete. SQLAlchemy models and crypto module implemented and verified with pytest (11 passed).
-**Latest version:** v0.2.0
+**Current stage:** Step 3 complete. Full authentication flow (Argon2id, RSA key generation/unlocking, in-memory session key cache, JWT HttpOnly+Secure cookies, double-submit CSRF, 5-fail/15-min lockout, slowapi rate limiting, hash-chained audit logging) verified with pytest (18 passed).
+**Latest version:** v0.3.0
 
 ## Checklist
 - [x] Requirements clarified with user
 - [x] Docs created (README, IMPLEMENTATION, CHANGES, PROJECT_STATE)
 - [x] Step 1: Project setup
 - [x] Step 2: DB and crypto module
-- [ ] Step 3: Authentication
+- [x] Step 3: Authentication
 - [ ] Step 4: RBAC
 - [ ] Step 5: Encrypted upload/download
 - [ ] Step 6: Sharing
@@ -18,7 +18,7 @@
 - [ ] Step 9: Security testing and docs
 
 ## Next action
-Start Step 3 (Authentication: register with RSA keypair generation, login with Argon2 + in-memory session key cache, logout, JWT `HttpOnly`+`Secure` cookie, CSRF protection, 5-fail/15-min lockout, and per-IP rate limiting).
+Start Step 4 (RBAC: Admin / User / Viewer permission dependencies, initial Admin seed script, and 403 enforcement tests).
 
 ## Known issues / open items
 - Student, course and instructor details are placeholders in `README.md`.

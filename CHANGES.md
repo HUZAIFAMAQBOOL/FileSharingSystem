@@ -2,6 +2,14 @@
 
 Newest first. Every version has a matching git tag (`vX.Y.Z`). To go back: `git checkout vX.Y.Z` (view only) or `git revert <commit>` (undo a change).
 
+## v0.3.0 - 2026-12-01
+- Completed Step 3 (Authentication).
+- Added Argon2id password hashing (`services/passwords.py`), thread-safe in-memory session private-key cache (`services/session_store.py`), JWT `HttpOnly`+`Secure` cookie & double-submit CSRF helpers (`services/security.py`), hash-chained audit logger (`services/audit_service.py`), `slowapi` per-IP rate limiter (`services/rate_limit.py`), and auth/CSRF FastAPI dependencies (`services/auth_deps.py`).
+- Added `/api/auth/register`, `/api/auth/login`, `/api/auth/logout`, and `/api/auth/me` with 5-attempt/15-minute account lockout and per-IP rate limiting.
+- Added shared test fixtures (`tests/conftest.py`) and comprehensive auth tests (`tests/test_auth.py`); all 18 tests pass.
+- Files touched: `backend/app/config.py`, `backend/.env.example`, `backend/app/main.py`, `backend/app/routers/auth.py`, `backend/app/schemas/auth.py`, `backend/app/services/*`, `backend/tests/conftest.py`, `backend/tests/test_auth.py`, `PROJECT_STATE.md`, `CHANGES.md`.
+- Revert: `git checkout v0.2.0`
+
 ## v0.2.0 - 2026-12-01
 - Completed Step 2 (DB and crypto module).
 - Implemented SQLAlchemy 2.x database layer (`PRAGMA foreign_keys=ON`, `init_db`, `get_db`) and ORM models (`User`, `UserRole`, `File`, `FileKey`, `AuditLog`) wired into FastAPI lifespan.

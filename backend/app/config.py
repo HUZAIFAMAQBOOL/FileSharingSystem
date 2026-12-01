@@ -16,10 +16,16 @@ class Settings(BaseSettings):
     database_url: str = f"sqlite:///{(BACKEND_DIR / 'app.db').as_posix()}"
     storage_dir: Path = BACKEND_DIR / "storage"
 
-    jwt_secret_key: str = "dev-only-change-before-running"
+    jwt_secret_key: str = "dev-only-local-secret-change-in-env-at-least-32-bytes"
     jwt_expire_minutes: int = 60
     cookie_secure: bool = True
     max_upload_mb: int = 50
+
+    lockout_max_attempts: int = 5
+    lockout_minutes: int = 15
+    rate_limit_enabled: bool = True
+    rate_limit_auth: str = "10/minute"
+    rate_limit_default: str = "120/minute"
 
     model_config = SettingsConfigDict(
         env_file=str(BACKEND_DIR / ".env"),
