@@ -9,7 +9,7 @@ from slowapi.middleware import SlowAPIMiddleware
 
 from app.config import settings
 from app.database import SessionLocal, init_db
-from app.routers import auth, health
+from app.routers import auth, files, health
 from app.services.rate_limit import limiter
 from app.services.seed_admin import seed_admin_user
 from app.services.session_store import session_key_store
@@ -52,6 +52,7 @@ def create_app() -> FastAPI:
 
     app.include_router(health.router, prefix="/api")
     app.include_router(auth.router, prefix="/api")
+    app.include_router(files.router, prefix="/api")
     return app
 
 

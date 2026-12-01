@@ -2,6 +2,14 @@
 
 Newest first. Every version has a matching git tag (`vX.Y.Z`). To go back: `git checkout vX.Y.Z` (view only) or `git revert <commit>` (undo a change).
 
+## v0.5.0 - 2026-12-01
+- Completed Step 5 (Encrypted upload/download).
+- Added encrypted blob storage helpers (`services/storage.py`) enforcing 50 MB chunked upload limits, filename/path-traversal sanitization, and UUID `.enc` blob filenames (plaintext never written to disk).
+- Added file router (`routers/files.py`) and schemas (`schemas/files.py`): `POST /api/files/upload` (AES-256-GCM bound to `file_id` AAD, RSA-OAEP key wrap, RSA-PSS signature), `GET /api/files`, `GET /api/files/{file_id}`, `GET /api/files/{file_id}/download` (verifies AES-GCM tag, SHA-256 hash, and RSA-PSS signature; rejects with 409 and logs `integrity_failure` on tampering), and `DELETE /api/files/{file_id}` (owner-only, CSRF-protected).
+- Isolated `settings.storage_dir` per test in `tests/conftest.py` and added `tests/test_files.py`; all 27 tests pass.
+- Files touched: `backend/app/schemas/files.py`, `backend/app/services/storage.py`, `backend/app/routers/files.py`, `backend/app/main.py`, `backend/tests/conftest.py`, `backend/tests/test_files.py`, `PROJECT_STATE.md`, `CHANGES.md`.
+- Revert: `git checkout v0.4.0`
+
 ## v0.4.0 - 2026-12-01
 - Completed Step 4 (RBAC).
 - Added centralized RBAC permission matrix (`Permission`, `ROLE_PERMISSIONS`) and reusable FastAPI dependencies (`require_roles`, `require_permission`, `require_admin`, `require_uploader`, `require_file_sharer`, `require_file_deleter`, `require_file_downloader`) in `services/rbac.py`.
