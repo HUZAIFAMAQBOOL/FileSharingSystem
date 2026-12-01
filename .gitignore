@@ -1,0 +1,44 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.coverage
+htmlcov/
+backend/.venv/
+backend/venv/
+.venv/
+venv/
+
+# Environment & secrets
+.env
+backend/.env
+frontend/.env
+frontend/.env.local
+
+# Local SQLite database
+*.db
+*.sqlite
+*.sqlite3
+backend/*.db
+backend/*.sqlite3
+
+# Encrypted uploaded file blobs (never commit user data)
+backend/storage/*
+!backend/storage/.gitkeep
+
+# Local self-signed TLS certificates (never commit private keys)
+certs/*
+!certs/.gitkeep
+
+# Node / Frontend
+frontend/node_modules/
+frontend/dist/
+frontend/.vite/
+npm-debug.log*
+
+# OS / Editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
