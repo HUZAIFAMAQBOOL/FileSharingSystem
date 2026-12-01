@@ -11,7 +11,7 @@
   2. AES-based file encryption, secure key management, integrity verification, and audit logging.
 - **Scope:** locally run MVP (accessible on localhost and same Wi-Fi/LAN over local HTTPS). Zero cost. No cloud, no paid services, no production hosting.
 - **Out of scope:** email, payments, 2FA, share expiry, admin password recovery, multi-server deployment.
-- **Deliverables:** code, report, presentation, and a threat model (`docs/THREAT_MODEL.md`).
+- **Deliverables:** code, report (`docs/REPORT.md`), presentation (`docs/SLIDES.md`), live demo script (`docs/DEMO_SCRIPT.md`), and threat model (`docs/THREAT_MODEL.md`).
 
 ## 2. Tech stack (all free and open source)
 | Layer | Choice |
@@ -47,7 +47,8 @@ Dev environment: Linux and Windows/PowerShell compatible; Python 3.14, Node 22+ 
 InfoSec Semester Project/
   README.md  IMPLEMENTATION.md  CHANGES.md  PROJECT_STATE.md
   .gitignore
-  docs/THREAT_MODEL.md
+  docs/
+    THREAT_MODEL.md  REPORT.md  SLIDES.md  DEMO_SCRIPT.md
   certs/            (local self-signed HTTPS cert & key, git-ignored)
   scripts/          (cross-platform cert generation & helper scripts)
   backend/

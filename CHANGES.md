@@ -2,6 +2,17 @@
 
 Newest first. Every version has a matching git tag (`vX.Y.Z`). To go back: `git checkout vX.Y.Z` (view only) or `git revert <commit>` (undo a change).
 
+## v1.0.0 - 2026-12-01
+- Completed Step 9 (Security testing and docs) — all 9 implementation plan milestones finished!
+- Added `backend/tests/test_security.py` testing SQL injection resistance, path traversal blocking, forged/`alg=none` JWT rejection, security headers, secret non-disclosure, and cross-tenant IDOR isolation; all **36/36 pytest tests pass**.
+- Completed all project documentation deliverables:
+  - `docs/THREAT_MODEL.md` — Architecture & trust boundaries, asset inventory, full STRIDE analysis, CIA mapping, and known MVP limitations.
+  - `docs/REPORT.md` — Full submission-ready semester project report.
+  - `docs/SLIDES.md` — 12-slide presentation outline with speaker notes.
+  - `docs/DEMO_SCRIPT.md` — Step-by-step live demo script for localhost & same Wi-Fi/LAN.
+- Files touched: `backend/tests/test_security.py`, `docs/THREAT_MODEL.md`, `docs/REPORT.md`, `docs/SLIDES.md`, `docs/DEMO_SCRIPT.md`, `README.md`, `PROJECT_STATE.md`, `CHANGES.md`.
+- Revert: `git checkout v0.8.0`
+
 ## v0.8.0 - 2026-12-01
 - Completed Step 8 (Frontend UI).
 - Upgraded `frontend/src/api/client.js` with automatic double-submit `X-CSRF-Token` header handling, multipart upload support, verified blob downloads (`X-File-SHA256`, `X-Signature-Verified`), and typed `authApi`, `filesApi`, and `adminApi` wrappers.

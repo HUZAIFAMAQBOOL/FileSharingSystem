@@ -1,8 +1,8 @@
 # Project State
 
 **Last updated:** 2026-12-01
-**Current stage:** Step 8 complete. Full React + Tailwind frontend UI (Auth, User/Viewer File Dashboard, RSA-OAEP Share Modal, Admin User Management & Hash-Chained Audit Log Viewer/Verifier) built and verified end-to-end over local HTTPS.
-**Latest version:** v0.8.0
+**Current stage:** All 9 steps complete (v1.0.0 release). Full-stack encrypted file sharing system, 36/36 passing pytest security/functional tests, production frontend build, STRIDE threat model, project report, slides outline, and LAN HTTPS demo script complete.
+**Latest version:** v1.0.0
 
 ## Checklist
 - [x] Requirements clarified with user
@@ -15,11 +15,11 @@
 - [x] Step 6: Sharing
 - [x] Step 7: Audit log and admin
 - [x] Step 8: Frontend UI
-- [ ] Step 9: Security testing and docs
+- [x] Step 9: Security testing and docs
 
 ## Next action
-Start Step 9 (Security testing and docs: complete `docs/THREAT_MODEL.md` with STRIDE & CIA mapping, write project report, presentation slides outline, and live LAN demo script).
+Fill in Student, Course, and Instructor `[TBD]` placeholders in `README.md`, `docs/THREAT_MODEL.md`, `docs/REPORT.md`, and `docs/SLIDES.md` before final submission, then rehearse using `docs/DEMO_SCRIPT.md`.
 
 ## Known issues / open items
-- Student, course and instructor details are placeholders in `README.md`.
+- Student, course and instructor details are `[TBD]` placeholders for you to fill in before submission.
 - Python 3.14.4 package compatibility verified (all `backend/requirements.txt` packages install via native wheels).
