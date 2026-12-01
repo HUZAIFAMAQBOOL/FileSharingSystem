@@ -2,6 +2,19 @@
 
 Newest first. Every version has a matching git tag (`vX.Y.Z`). To go back: `git checkout vX.Y.Z` (view only) or `git revert <commit>` (undo a change).
 
+## v0.7.0 - 2026-12-01
+- Completed Step 7 (Audit log and admin).
+- Added Admin schemas (`schemas/admin.py`) and endpoints (`routers/admin.py`) wired into `main.py`:
+  - `GET /api/admin/users` (list all accounts without exposing secrets)
+  - `PATCH /api/admin/users/{user_id}/role` (CSRF + self-demotion guard, logs `admin_action`)
+  - `PATCH /api/admin/users/{user_id}/status` (CSRF + self-disable guard, immediately evicts sessions on disable, logs `admin_action`)
+  - `POST /api/admin/users/{user_id}/unlock` (CSRF, resets lockout counters, logs `admin_action`)
+  - `GET /api/admin/audit-logs` (filterable by `event_type` and `actor_username`, newest first)
+  - `GET /api/admin/audit-logs/verify` (verifies SHA-256 hash chain across all entries and pinpoints tampering index/entry ID)
+- Added `tests/test_admin.py` verifying 403 RBAC guards, user management, session eviction, and audit chain tamper detection (modified & deleted rows); all 31 tests pass.
+- Files touched: `backend/app/schemas/admin.py`, `backend/app/routers/admin.py`, `backend/app/main.py`, `backend/tests/test_admin.py`, `PROJECT_STATE.md`, `CHANGES.md`.
+- Revert: `git checkout v0.6.0`
+
 ## v0.6.0 - 2026-12-01
 - Completed Step 6 (Sharing).
 - Added sharing schemas (`ShareFileRequest`, `ShareRecipientResponse`, `SharedFileResponse`, `ShareableUserResponse`) and endpoints in `routers/files.py`:
