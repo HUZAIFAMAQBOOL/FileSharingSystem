@@ -1,55 +1,77 @@
 import { useEffect, useState } from "react";
-import { apiRequest } from "./api/client";
+import { authApi } from "./api/client";
+import Navbar from "./components/Navbar";
+import AdminDashboard from "./pages/AdminDashboard";
+import AuthPage from "./pages/AuthPage";
+import FilesDashboard from "./pages/FilesDashboard";
 
 export default function App() {
-  const [health, setHealth] = useState(null);
-  const [error, setError] = useState(null);
+  const [user, setUser] = useState(null);
+  const [checkingSession, setCheckingSession] = useState(true);
+  const [loggingOut, setLoggingOut] = useState(false);
+  const [authNotice, setAuthNotice] = useState(null);
 
   useEffect(() => {
-    apiRequest("/health")
-      .then((data) => setHealth(data))
-      .catch((err) => setError(err.message));
+    authApi
+      .me()
+      .then((profile) => setUser(profile))
+      .catch(() => setUser(null))
+      .finally(() => setCheckingSession(false));
   }, []);
 
+  const handleLogout = async () => {
+    setLoggingOut(true);
+    try {
+      await authApi.logout();
+      setAuthNotice({
+        type: "info",
+        message: "Signed out. Your unlocked RSA private key has been evicted from server memory.",
+      });
+    } catch {
+      setAuthNotice({ type: "info", message: "Session closed." });
+    } finally {
+      setUser(null);
+      setLoggingOut(false);
+    }
+  };
+
+  const handleSessionExpired = () => {
+    setUser(null);
+    setAuthNotice({
+      type: "error",
+      message: "Your session expired or was locked. Please sign in again.",
+    });
+  };
+
+  if (checkingSession) {
+    return (
+      <main className="min-h-screen flex items-center justify-center">
+        <p className="text-sm text-slate-400">Checking secure session...</p>
+      </main>
+    );
+  }
+
+  if (!user) {
+    return (
+      <AuthPage
+        onAuthSuccess={(profile) => {
+          setAuthNotice(null);
+          setUser(profile);
+        }}
+        initialNotice={authNotice}
+        onClearInitialNotice={() => setAuthNotice(null)}
+      />
+    );
+  }
+
   return (
-    <main className="min-h-screen flex items-center justify-center p-6">
-      <section className="w-full max-w-xl rounded-2xl border border-slate-800 bg-slate-900/80 p-8 shadow-2xl">
-        <div className="flex items-center justify-between gap-4">
-          <h1 className="text-2xl font-semibold tracking-tight text-white">
-            Secure File Sharing System
-          </h1>
-          <span className="rounded-full bg-emerald-500/15 px-3 py-1 text-xs font-medium text-emerald-300 border border-emerald-500/30">
-            Step 1 Setup
-          </span>
-        </div>
-
-        <p className="mt-3 text-sm text-slate-400">
-          AES-256-GCM file encryption, RSA-2048 OAEP key wrapping, RSA-PSS
-          signatures, RBAC, and hash-chained audit logging.
-        </p>
-
-        <div className="mt-6 rounded-xl border border-slate-800 bg-slate-950/70 p-4">
-          <p className="text-xs font-medium uppercase tracking-wider text-slate-400">
-            Backend API Status
-          </p>
-          {health ? (
-            <div className="mt-2 flex items-center gap-2 text-sm text-emerald-400">
-              <span className="h-2.5 w-2.5 rounded-full bg-emerald-400" />
-              <span>
-                Connected to <strong>{health.service}</strong> (v{health.version})
-              </span>
-            </div>
-          ) : error ? (
-            <div className="mt-2 text-sm text-rose-400">
-              Backend unreachable: {error}
-            </div>
-          ) : (
-            <div className="mt-2 text-sm text-slate-400">
-              Checking /api/health...
-            </div>
-          )}
-        </div>
-      </section>
-    </main>
+    <div className="min-h-screen bg-slate-950 text-slate-100">
+      <Navbar user={user} onLogout={handleLogout} loggingOut={loggingOut} />
+      {user.role === "admin" ? (
+        <AdminDashboard user={user} onSessionExpired={handleSessionExpired} />
+      ) : (
+        <FilesDashboard user={user} onSessionExpired={handleSessionExpired} />
+      )}
+    </div>
   );
 }

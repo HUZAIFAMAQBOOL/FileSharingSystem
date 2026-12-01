@@ -2,6 +2,17 @@
 
 Newest first. Every version has a matching git tag (`vX.Y.Z`). To go back: `git checkout vX.Y.Z` (view only) or `git revert <commit>` (undo a change).
 
+## v0.8.0 - 2026-12-01
+- Completed Step 8 (Frontend UI).
+- Upgraded `frontend/src/api/client.js` with automatic double-submit `X-CSRF-Token` header handling, multipart upload support, verified blob downloads (`X-File-SHA256`, `X-Signature-Verified`), and typed `authApi`, `filesApi`, and `adminApi` wrappers.
+- Built shared UI components (`Navbar.jsx`, `ToastBanner.jsx`, `ShareModal.jsx`) and role-aware pages:
+  - `AuthPage.jsx` — Sign In / Register tabs with RSA-2048 & no-recovery notice and clear lockout/rate-limit error reporting.
+  - `FilesDashboard.jsx` — Encrypted upload (50 MB limit), My Files (Download, Share, Delete), and Shared with Me (for both `User` and `Viewer`).
+  - `AdminDashboard.jsx` — User Management (role dropdown, enable/disable, unlock) and Hash-Chained Audit Log viewer with filtering and live chain tamper verification.
+- Verified `npm run build` (`vite build`, 0 errors) and live end-to-end HTTPS smoke test through Vite's `/api` proxy (register, login with Secure HttpOnly cookies, upload, share, recipient decrypt).
+- Files touched: `frontend/src/App.jsx`, `frontend/src/api/client.js`, `frontend/src/components/*`, `frontend/src/pages/*`, `PROJECT_STATE.md`, `CHANGES.md`.
+- Revert: `git checkout v0.7.0`
+
 ## v0.7.0 - 2026-12-01
 - Completed Step 7 (Audit log and admin).
 - Added Admin schemas (`schemas/admin.py`) and endpoints (`routers/admin.py`) wired into `main.py`:
