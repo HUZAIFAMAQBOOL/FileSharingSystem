@@ -8,9 +8,10 @@ from slowapi.errors import RateLimitExceeded
 from slowapi.middleware import SlowAPIMiddleware
 
 from app.config import settings
-from app.database import init_db
+from app.database import SessionLocal, init_db
 from app.routers import auth, health
 from app.services.rate_limit import limiter
+from app.services.seed_admin import seed_admin_user
 from app.services.session_store import session_key_store
 
 
@@ -18,6 +19,14 @@ from app.services.session_store import session_key_store
 async def lifespan(_app: FastAPI):
     settings.storage_dir.mkdir(parents=True, exist_ok=True)
     init_db()
+    if settings.admin_username and settings.admin_email and settings.admin_password:
+        with SessionLocal() as db:
+            seed_admin_user(
+                db,
+                username=settings.admin_username,
+                email=settings.admin_email,
+                password=settings.admin_password,
+            )
     yield
     session_key_store.clear()
 

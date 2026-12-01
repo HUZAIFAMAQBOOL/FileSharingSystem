@@ -2,6 +2,15 @@
 
 Newest first. Every version has a matching git tag (`vX.Y.Z`). To go back: `git checkout vX.Y.Z` (view only) or `git revert <commit>` (undo a change).
 
+## v0.4.0 - 2026-12-01
+- Completed Step 4 (RBAC).
+- Added centralized RBAC permission matrix (`Permission`, `ROLE_PERMISSIONS`) and reusable FastAPI dependencies (`require_roles`, `require_permission`, `require_admin`, `require_uploader`, `require_file_sharer`, `require_file_deleter`, `require_file_downloader`) in `services/rbac.py`.
+- Added `GET /api/auth/permissions` for role/permission introspection.
+- Added idempotent initial Admin seed service (`services/seed_admin.py`), optional startup env-var seeding, and cross-platform CLI (`scripts/seed_admin.py`).
+- Added `tests/test_rbac.py` verifying 403 enforcement across Admin, User, and Viewer roles (including confirming Admin cannot read/download files); all 21 tests pass.
+- Files touched: `backend/app/services/rbac.py`, `backend/app/services/seed_admin.py`, `backend/app/routers/auth.py`, `backend/app/schemas/auth.py`, `backend/app/config.py`, `backend/app/main.py`, `backend/.env.example`, `scripts/seed_admin.py`, `backend/tests/test_rbac.py`, `README.md`, `PROJECT_STATE.md`, `CHANGES.md`.
+- Revert: `git checkout v0.3.0`
+
 ## v0.3.0 - 2026-12-01
 - Completed Step 3 (Authentication).
 - Added Argon2id password hashing (`services/passwords.py`), thread-safe in-memory session private-key cache (`services/session_store.py`), JWT `HttpOnly`+`Secure` cookie & double-submit CSRF helpers (`services/security.py`), hash-chained audit logger (`services/audit_service.py`), `slowapi` per-IP rate limiter (`services/rate_limit.py`), and auth/CSRF FastAPI dependencies (`services/auth_deps.py`).

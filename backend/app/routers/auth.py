@@ -17,11 +17,19 @@ from app.crypto import (
 )
 from app.database import get_db
 from app.models import User, UserRole
-from app.schemas.auth import AuthResponse, LoginRequest, MessageResponse, RegisterRequest, UserPublic
+from app.schemas.auth import (
+    AuthResponse,
+    LoginRequest,
+    MessageResponse,
+    PermissionsResponse,
+    RegisterRequest,
+    UserPublic,
+)
 from app.services.audit_service import get_client_ip, record_audit_event
 from app.services.auth_deps import AuthContext, get_current_auth, require_csrf
 from app.services.passwords import hash_password, verify_password
 from app.services.rate_limit import limiter
+from app.services.rbac import get_role_permissions
 from app.services.security import (
     clear_auth_cookies,
     create_access_token,
@@ -269,3 +277,9 @@ def logout(
 @router.get("/me", response_model=UserPublic)
 def get_me(auth: AuthContext = Depends(get_current_auth)) -> User:
     return auth.user
+
+
+@router.get("/permissions", response_model=PermissionsResponse)
+def get_my_permissions(auth: AuthContext = Depends(get_current_auth)) -> PermissionsResponse:
+    perms = sorted(p.value for p in get_role_permissions(auth.user.role))
+    return PermissionsResponse(role=auth.user.role, permissions=perms)

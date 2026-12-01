@@ -27,6 +27,11 @@ class Settings(BaseSettings):
     rate_limit_auth: str = "10/minute"
     rate_limit_default: str = "120/minute"
 
+    # Optional startup Admin seeding (disabled unless all three are set in env)
+    admin_username: str | None = None
+    admin_email: str | None = None
+    admin_password: str | None = None
+
     model_config = SettingsConfigDict(
         env_file=str(BACKEND_DIR / ".env"),
         env_file_encoding="utf-8",

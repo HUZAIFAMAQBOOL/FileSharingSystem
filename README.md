@@ -67,6 +67,7 @@ InfoSec Semester Project/
 python3 -m venv backend/.venv
 backend/.venv/bin/pip install -r backend/requirements.txt
 backend/.venv/bin/python scripts/generate_cert.py
+backend/.venv/bin/python scripts/seed_admin.py --username admin --email admin@local.test
 cd frontend && npm install
 ```
 
@@ -75,6 +76,7 @@ cd frontend && npm install
 python -m venv backend\.venv
 backend\.venv\Scripts\pip install -r backend\requirements.txt
 backend\.venv\Scripts\python scripts\generate_cert.py
+backend\.venv\Scripts\python scripts\seed_admin.py --username admin --email admin@local.test
 cd frontend; npm install
 ```
 

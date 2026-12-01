@@ -71,3 +71,8 @@ class AuthResponse(BaseModel):
 
 class MessageResponse(BaseModel):
     message: str
+
+
+class PermissionsResponse(BaseModel):
+    role: str
+    permissions: list[str]
